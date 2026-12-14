@@ -8,6 +8,7 @@ import { MerchSection } from "@/components/home/MerchSection";
 import { AboutSection } from "@/components/home/AboutSection";
 import { PPVSection } from "@/components/home/PPVSection";
 import { WhatIsCombatZoneSection } from "@/components/home/WhatIsCombatZoneSection";
+import { HolidayGiftGuide } from "@/components/home/HolidayGiftGuide";
 import { Button } from "@/components/ui/button";
 import { Star } from "lucide-react";
 import { Link } from "wouter";
@@ -178,6 +179,9 @@ export default function Home() {
       </main>
 
       <Footer />
+
+      {/* Seasonal one-time popup — retires itself after the holidays */}
+      <HolidayGiftGuide />
     </div>
   );
 }
