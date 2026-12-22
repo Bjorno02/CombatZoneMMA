@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Calendar, MapPin, Ticket, Clock, Bell } from "lucide-react";
 import { Link } from "wouter";
 import { TicketOptionsModal } from "@/components/TicketOptionsModal";
+import { cn } from "@/lib/utils";
 import { useSEO, SEO_CONFIG } from "@/hooks/useSEO";
 import { EventSchema } from "@/components/StructuredData";
 import {
@@ -19,7 +20,18 @@ import {
 // the page shows a "Fights To Be Announced" card instead.
 // Example once released: "/images/cz-95/cz95-fight-card.jpg"
 const FIGHT_CARD_IMAGE: string | null = null;
-const BOUT_COUNT = 0;
+
+// Individual matchup posters, shown until the full fight card poster drops.
+// Title fight stays first; below it, newest-announced first: add new fights
+// directly under the title fight
+const MATCHUPS = [
+  { id: 1, image: "/images/cz-95/Rosa-Pilla.webp", fighters: "Rosa vs Pilla" },
+  { id: 5, image: "/images/cz-95/Teer-Bilodeau.webp", fighters: "Teer vs Bilodeau" },
+  { id: 4, image: "/images/cz-95/Chiasson-Oracio.webp", fighters: "Chiasson vs Oracio Jr" },
+  { id: 3, image: "/images/cz-95/Shakir-Howard.webp", fighters: "Shakir vs Howard" },
+  { id: 2, image: "/images/cz-95/Shawdee-Thomas.webp", fighters: "Shawdee vs Thomas" },
+];
+const BOUT_COUNT = MATCHUPS.length;
 
 // Doors open an hour before the first bout; shown only once the date is set.
 const DOORS_OPEN_TIME = "4:00 PM ET";
@@ -116,7 +128,9 @@ export default function FightCardPage() {
               CZ{PPV_LIVE_EVENT_NUMBER} Official Lineup
             </p>
             <h2 className="text-3xl md:text-4xl font-bold font-[Chakra_Petch] text-neutral-900 uppercase">
-              {FIGHT_CARD_IMAGE ? `${BOUT_COUNT} Bouts Confirmed` : "Matchups Coming Soon"}
+              {FIGHT_CARD_IMAGE || BOUT_COUNT > 0
+                ? `${BOUT_COUNT} Bouts Confirmed`
+                : "Matchups Coming Soon"}
             </h2>
           </div>
 
@@ -133,6 +147,50 @@ export default function FightCardPage() {
                 decoding="async"
               />
             </div>
+          ) : MATCHUPS.length > 0 ? (
+            <>
+              {/* Matchups Grid - 2 columns on tablet, stacks on mobile */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-y-12 max-w-[58rem] mx-auto">
+                {MATCHUPS.map((matchup, index) => {
+                  const isOddCount = MATCHUPS.length % 2 === 1;
+                  const isFirstOddRow = isOddCount && index === 0;
+                  const effectiveIndex = isOddCount ? index - 1 : index;
+                  return (
+                    <div
+                      key={matchup.id}
+                      className={cn(
+                        "group relative bg-white p-2 rounded border-2 border-primary/80 hover:border-primary transition-all duration-300 shadow-md hover:shadow-xl max-w-[420px] mx-auto",
+                        isFirstOddRow
+                          ? "md:col-span-2 md:mx-auto"
+                          : effectiveIndex % 2 === 0
+                            ? "md:mr-auto md:ml-0"
+                            : "md:ml-auto md:mr-0"
+                      )}
+                    >
+                      {/* Matchup Image - natural aspect ratio */}
+                      <div className="overflow-hidden rounded-sm">
+                        <img
+                          src={matchup.image}
+                          alt={`${matchup.fighters} — ${PPV_LIVE_EVENT_NAME} matchup`}
+                          width={1376}
+                          height={1720}
+                          className="w-full h-auto group-hover:scale-[1.02] transition-transform duration-500"
+                          loading={index < 4 ? "eager" : "lazy"}
+                          decoding="async"
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Stay tuned message */}
+              <div className="mt-10 text-center">
+                <p className="text-lg md:text-xl text-neutral-700 font-semibold">
+                  Stay tuned — more fights will be announced soon!
+                </p>
+              </div>
+            </>
           ) : (
             /* Fights To Be Announced */
             <div className="relative bg-neutral-950 border border-neutral-800 shadow-2xl max-w-[58rem] mx-auto overflow-hidden">
